@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional CV Maker</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; margin: 0; padding: 20px; display: flex; gap: 20px; }
+        .editor { width: 40%; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .preview-container { width: 60%; background: #555; padding: 20px; border-radius: 8px; position: sticky; top: 20px; height: fit-content; }
+        
+        /* CV Styling */
+        #cv-template { width: 210mm; min-height: 297mm; background: white; margin: auto; padding: 40px; box-sizing: border-box; display: flex; gap: 20px; }
+        .sidebar { width: 30%; background: #2c3e50; color: white; padding: 20px; border-radius: 5px; }
+        .main-content { width: 70%; padding-left: 10px; color: #333; }
+        
+        h2 { border-bottom: 2px solid #2c3e50; padding-bottom: 5px; margin-top: 20px; }
+        input, textarea { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; }
+        button { background: #27ae60; color: white; border: none; padding: 15px 25px; border-radius: 5px; cursor: pointer; width: 100%; font-size: 16px; }
+        button:hover { background: #219150; }
+    </style>
+</head>
+<body>
+
+<div class="editor">
+    <h1>CV Editor</h1>
+    <input type="text" id="nameIn" placeholder="Full Name" oninput="updateCV()">
+    <input type="text" id="titleIn" placeholder="Job Title (e.g. Software Engineer)" oninput="updateCV()">
+    <input type="email" id="emailIn" placeholder="Email Address" oninput="updateCV()">
+    <textarea id="bioIn" placeholder="Professional Summary" rows="4" oninput="updateCV()"></textarea>
+    <textarea id="expIn" placeholder="Work Experience (One per line)" rows="5" oninput="updateCV()"></textarea>
+    <textarea id="eduIn" placeholder="Education" rows="3" oninput="updateCV()"></textarea>
+    <button onclick="downloadPDF()">Download CV (PDF)</button>
+</div>
+
+<div class="preview-container">
+    <div id="cv-template">
+        <div class="sidebar">
+            <h3 id="cvName">Your Name</h3>
+            <p id="cvTitle" style="font-size: 0.9em; opacity: 0.8;">Title</p>
+            <hr>
+            <p><strong>Contact:</strong></p>
+            <p id="cvEmail" style="font-size: 0.8em;">Email@example.com</p>
+        </div>
+        <div class="main-content">
+            <h2>Summary</h2>
+            <p id="cvBio">Summary will appear here...</p>
+            <h2>Work Experience</h2>
+            <div id="cvExp">List of experience...</div>
+            <h2>Education</h2>
+            <p id="cvEdu">Education details...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateCV() {
+        document.getElementById('cvName').innerText = document.getElementById('nameIn').value || "Your Name";
+        document.getElementById('cvTitle').innerText = document.getElementById('titleIn').value || "Job Title";
+        document.getElementById('cvEmail').innerText = document.getElementById('emailIn').value || "Email Address";
+        document.getElementById('cvBio').innerText = document.getElementById('bioIn').value || "Summary details...";
+        document.getElementById('cvEdu').innerText = document.getElementById('eduIn').value || "Education details...";
+        
+        // Experience list formatting
+        const expText = document.getElementById('expIn').value;
+        const expContainer = document.getElementById('cvExp');
+        expContainer.innerHTML = expText.split('\n').map(line => <li>${line}</li>).join('');
+    }
+
+    function downloadPDF() {
+        const element = document.getElementById('cv-template');
+        const opt = {
+            margin:       0,
+            filename:     'My_Professional_CV.pdf',
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2 },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+</script>
+
+</body>
+</html>
